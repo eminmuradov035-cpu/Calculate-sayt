@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script defer src="script.js"></script>
-    <title>Document</title>
+    <title>Expense Tracker</title>
 </head>
 <body class="bg-gray-100 min-h-screen p-6">
 
@@ -13,14 +13,10 @@
       <h1 class="text-2xl font-bold mb-4">Expense Tracker</h1>
   
       <div class="grid grid-cols-5 gap-2 mb-4">
-
         <input id="name" placeholder="Cost name" class="border p-2 rounded cursor-cell">
-
         <input id="amount" type="number" placeholder="Price" class="border p-2 rounded cursor-cell">
-
         <select id="category" class="border p-2 rounded cursor-pointer">
-
-          <option value="">Cstegories</option>
+          <option value="">Categories</option>
           <option>Food</option>
           <option>Transport</option>
           <option>Utilities</option>
@@ -29,22 +25,34 @@
           <option>Shopping</option>
           <option>Education</option>
           <option>Other</option>
-          
         </select>
-
         <input id="date" type="date" class="border p-2 rounded cursor-pointer">
-
-        <button id="addBtn" class="bg-blue-500 text-white rounded cursor-progress font-bold shadow-xl hover:shadow-blue-500 insert-ring-2 hover:insert-ring-white">Add</button>
-
+        <button id="addBtn" class="bg-blue-500 text-white rounded font-bold shadow-xl hover:shadow-blue-500 px-3 py-1">Add</button>
       </div>
-  
-      <ul id="expenseList" class="space-y-2"></ul>
-  
+
+      <div class="mt-4 flex items-center gap-2">
+        <label for="categoryFilter" class="font-semibold">Filter by Category:</label>
+        <select id="categoryFilter" class="border p-2 rounded">
+          <option value="">All</option>
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Utilities</option>
+          <option>Entertainment</option>
+          <option>Health</option>
+          <option>Shopping</option>
+          <option>Education</option>
+          <option>Other</option>
+        </select>
+        <button id="showSummaryBtn" class="bg-purple-500 text-white px-3 py-1 rounded hover:bg-purple-600 transition">Show Summary</button>
+      </div>
+
+      <ul id="expenseList" class="space-y-2 mt-4"></ul>
+
       <div class="mt-6">
-
         <p class="font-semibold">Total price: <span id="total">0</span> USD</p>
-
       </div>
+
+      <div id="categorySummary" class="mt-4 p-2 border rounded bg-gray-50"></div>
 
     </div>
   

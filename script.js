@@ -1,5 +1,4 @@
 let expenses = []
-
 let editingId = null
 
 const nameInput = document.getElementById("name")
@@ -10,8 +9,11 @@ const addBtn = document.getElementById("addBtn")
 const list = document.getElementById("expenseList")
 const total = document.getElementById("total")
 
-const isValidDate = (date) =>
-  !isNaN(new Date(date).getTime())
+const categoryFilter = document.getElementById("categoryFilter")
+const showSummaryBtn = document.getElementById("showSummaryBtn")
+const categorySummary = document.getElementById("categorySummary")
+
+const isValidDate = (date) => !isNaN(new Date(date).getTime())
 
 const render = (data) => {
   list.innerHTML = ""
@@ -32,15 +34,11 @@ const render = (data) => {
         <button
           class="bg-blue-500 text-white font-bold px-3 py-1 rounded-xl hover:bg-blue-600 transition"
           onclick="editExpense('${exp.id}')"
-        >
-          Edit
-        </button>
+        >Edit</button>
         <button 
-          class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl cursor-pointer hover:bg-red-600 transition"
+          class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl hover:bg-red-600 transition"
           onclick="removeExpense('${exp.id}')"
-        >
-          Delete
-        </button>
+        >Delete</button>
       </div>
     `
     list.appendChild(li)
@@ -48,20 +46,12 @@ const render = (data) => {
 }
 
 const addExpense = (expense) => {
-  if (
-    !expense.name ||
-    !expense.category ||
-    !isValidDate(expense.date) ||
-    expense.amount <= 0
-  ) return expenses
-
+  if (!expense.name || !expense.category || !isValidDate(expense.date) || expense.amount <= 0) return expenses
   return [...expenses, expense]
 }
 
 const deleteExpense = (data, id) =>
-  data.some(e => e.id === id)
-    ? data.filter(e => e.id !== id)
-    : data
+  data.some(e => e.id === id) ? data.filter(e => e.id !== id) : data
 
 const updateExpense = (data, id, updates) =>
   data.map(exp => {
@@ -70,8 +60,7 @@ const updateExpense = (data, id, updates) =>
     return { ...exp, ...updates }
   })
 
-const calculateTotal = (data) =>
-  data.reduce((sum, e) => sum + e.amount, 0)
+const calculateTotal = (data) => data.reduce((sum, e) => sum + e.amount, 0)
 
 const groupByCategory = (data) =>
   data.reduce((acc, e) => {
@@ -79,26 +68,13 @@ const groupByCategory = (data) =>
     return acc
   }, {})
 
-const monthlySummary = (data, month) => {
-  const filtered = data.filter(e => e.date.startsWith(month))
-  return {
-    total: calculateTotal(filtered),
-    categories: groupByCategory(filtered)
-  }
-}
-
 const filterExpenses = (data, filters) =>
   data.filter(e => {
     if (filters.category && e.category !== filters.category) return false
-    if (filters.min && e.amount < filters.min) return false
-    if (filters.max && e.amount > filters.max) return false
-    if (filters.from && e.date < filters.from) return false
-    if (filters.to && e.date > filters.to) return false
     return true
   })
 
 addBtn.addEventListener("click", () => {
-
   const expenseData = {
     name: nameInput.value.trim(),
     amount: Number(amountInput.value),
@@ -110,21 +86,13 @@ addBtn.addEventListener("click", () => {
     expenses = updateExpense(expenses, editingId, expenseData)
     editingId = null
     addBtn.textContent = "Add"
-    render(expenses)
-  }
-
-  else {
-    const expense = {
-      id: crypto.randomUUID(),
-      ...expenseData
-    }
-
+  } else {
+    const expense = { id: crypto.randomUUID(), ...expenseData }
     const newExpenses = addExpense(expense)
-    if (newExpenses !== expenses) {
-      expenses = newExpenses
-      render(expenses)
-    }
+    if (newExpenses !== expenses) expenses = newExpenses
   }
+
+  render(expenses)
 
   nameInput.value = ""
   amountInput.value = ""
@@ -135,12 +103,10 @@ addBtn.addEventListener("click", () => {
 window.editExpense = (id) => {
   const expense = expenses.find(e => e.id === id)
   if (!expense) return
-
   nameInput.value = expense.name
   amountInput.value = expense.amount
   categoryInput.value = expense.category
   dateInput.value = expense.date
-
   editingId = id
   addBtn.textContent = "Save"
 }
@@ -149,3 +115,21 @@ window.removeExpense = (id) => {
   expenses = deleteExpense(expenses, id)
   render(expenses)
 }
+
+showSummaryBtn.addEventListener("click", () => {
+  const selectedCategory = categoryFilter.value
+  let filtered = expenses
+  if (selectedCategory) filtered = filterExpenses(expenses, { category: selectedCategory })
+
+  const totalAmount = calculateTotal(filtered)
+  const summaryByCategory = groupByCategory(filtered)
+
+  let html = `<p class="font-semibold">Total: ${totalAmount} USD</p>`
+  html += "<ul class='list-disc pl-5'>"
+  for (const cat in summaryByCategory) {
+    html += `<li>${cat}: ${summaryByCategory[cat]} USD</li>`
+  }
+  html += "</ul>"
+
+  categorySummary.innerHTML = html
+})
