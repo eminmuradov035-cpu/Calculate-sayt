@@ -1,5 +1,7 @@
 let expenses = []
 
+let editingId = null
+
 const nameInput = document.getElementById("name")
 const amountInput = document.getElementById("amount")
 const categoryInput = document.getElementById("category")
@@ -20,19 +22,27 @@ const render = (data) => {
     li.className = "flex justify-between items-center border p-2 rounded"
 
     li.innerHTML = `
-  <span>
-    <strong>${exp.name}</strong> — ${exp.amount} USD
-    <span class="text-sm text-gray-500">
-      (${exp.category} | ${exp.date})
-    </span>
-  </span>
-  <button 
-    class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl cursor-pointer hover:bg-red-600 transition"
-    onclick="removeExpense('${exp.id}')"
-  >
-    Delete
-  </button>
-`
+      <span>
+        <strong>${exp.name}</strong> — ${exp.amount} USD
+        <span class="text-sm text-gray-500">
+          (${exp.category} | ${exp.date})
+        </span>
+      </span>
+      <div class="flex gap-2">
+        <button
+          class="bg-blue-500 text-white font-bold px-3 py-1 rounded-xl hover:bg-blue-600 transition"
+          onclick="editExpense('${exp.id}')"
+        >
+          Edit
+        </button>
+        <button 
+          class="bg-red-500 text-white font-bold px-3 py-1 rounded-xl cursor-pointer hover:bg-red-600 transition"
+          onclick="removeExpense('${exp.id}')"
+        >
+          Delete
+        </button>
+      </div>
+    `
     list.appendChild(li)
   })
 }
@@ -88,26 +98,52 @@ const filterExpenses = (data, filters) =>
   })
 
 addBtn.addEventListener("click", () => {
-  const expense = {
-    id: crypto.randomUUID(),
+
+  const expenseData = {
     name: nameInput.value.trim(),
     amount: Number(amountInput.value),
     category: categoryInput.value,
     date: dateInput.value
   }
 
-  const newExpenses = addExpense(expense)
-
-  if (newExpenses !== expenses) {
-    expenses = newExpenses
+  if (editingId) {
+    expenses = updateExpense(expenses, editingId, expenseData)
+    editingId = null
+    addBtn.textContent = "Add"
     render(expenses)
-
-    nameInput.value = ""
-    amountInput.value = ""
-    categoryInput.value = ""
-    dateInput.value = ""
   }
+
+  else {
+    const expense = {
+      id: crypto.randomUUID(),
+      ...expenseData
+    }
+
+    const newExpenses = addExpense(expense)
+    if (newExpenses !== expenses) {
+      expenses = newExpenses
+      render(expenses)
+    }
+  }
+
+  nameInput.value = ""
+  amountInput.value = ""
+  categoryInput.value = ""
+  dateInput.value = ""
 })
+
+window.editExpense = (id) => {
+  const expense = expenses.find(e => e.id === id)
+  if (!expense) return
+
+  nameInput.value = expense.name
+  amountInput.value = expense.amount
+  categoryInput.value = expense.category
+  dateInput.value = expense.date
+
+  editingId = id
+  addBtn.textContent = "Save"
+}
 
 window.removeExpense = (id) => {
   expenses = deleteExpense(expenses, id)
